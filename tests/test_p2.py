@@ -95,7 +95,7 @@ class P2AppTests(unittest.TestCase):
         self.assertEqual(self.request("/api/jobs", {"mode": "pixiv_profile", "urls": ["321"]})[0], 201)
         invalid = "https://example.org/" + "a" * 160
         code, result = self.request("/api/jobs", {
-            "mode": "pixiv_profile", "urls": ["123", "321", invalid, None],
+            "mode": "pixiv_profile", "urls": ["123", "321", invalid, None, "https://www.pixiv.net/users/321", "123"],
         })
         self.assertEqual(code, 201)
         self.assertEqual(len(result["added"]), 1)
@@ -103,6 +103,7 @@ class P2AppTests(unittest.TestCase):
             {"input_index": 1, "url": "https://www.pixiv.net/users/321", "error": "此作者已有等待中或下載中的工作。"},
             {"input_index": 2, "url": invalid[:120], "error": "請輸入 Pixiv 作者首頁、作品頁網址或數字作者 ID。"},
             {"input_index": 3, "url": "", "error": "網址格式不正確"},
+            {"input_index": 4, "url": "https://www.pixiv.net/users/321", "error": "此作者已有等待中或下載中的工作。"},
         ])
 
     def test_batch_reuses_source_keys_for_inputs_and_retained_jobs(self):

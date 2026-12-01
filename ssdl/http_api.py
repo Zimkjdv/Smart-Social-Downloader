@@ -495,8 +495,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                 return self._json(400, {"error": f"一次最多加入 {self.app.MAX_URLS_PER_REQUEST} 個網址"})
             # Reuse URL identities throughout this batch, including the retained job scan.
             source_key = cache(self.app.media.source_key)
-            accepted, rejected = [], []
-            seen = set()
+            inputs_by_source = {}
+            rejected = []
             for input_index, raw in enumerate(raw_urls):
                 if not isinstance(raw, str):
                     rejected.append({"input_index": input_index, "url": "", "error": "網址格式不正確"})
@@ -521,20 +521,19 @@ class ApiHandler(BaseHTTPRequestHandler):
                     rejected.append({"input_index": input_index, "url": result, "error": "作者媒體模式使用原圖／最高畫質。"})
                     continue
                 identity = source_key(result)
-                if identity in seen:
-                    continue
-                seen.add(identity)
-                accepted.append((result, account, input_index))
+                if identity not in inputs_by_source:
+                    inputs_by_source[identity] = (result, account, [])
+                inputs_by_source[identity][2].append(input_index)
             with self._mutation():
                 pending_accounts = {(job.get("mode"), job.get("account")) for job in self.app.state.jobs.values()
                     if job.get("mode") in self.app.PROFILE_MODES and job["status"] in {"queued", "active"}}
                 ready = []
                 already_pending = []
-                for url, account, input_index in accepted:
+                for identity, (url, account, positions) in inputs_by_source.items():
                     if account and (self.app.profile_mode(url), account) in pending_accounts:
-                        rejected.append({"input_index": input_index, "url": url, "error": "此作者已有等待中或下載中的工作。"})
+                        rejected.extend({"input_index": position, "url": url, "error": "此作者已有等待中或下載中的工作。"}
+                                        for position in positions)
                         continue
-                    identity = source_key(url)
                     preference = "best" if account or self.app.media.original_image_url(url) else requested_quality
                     matches = sorted((job for job in self.app.state.jobs.values()
                         if source_key(job["url"]) == identity and job.get("video_quality", "best") == preference),
@@ -547,11 +546,10 @@ class ApiHandler(BaseHTTPRequestHandler):
                     reusable = next((job for job in matches if job["status"] in {"completed", "failed"}
                         and self.app.media._same_output_directory(job, self.app.state.download_dir)), None)
                     ready.append((url, account, reusable, preference))
-                accepted = ready
-                if len(self.app.state.jobs) + sum(existing is None for _, _, existing, _ in accepted) > self.app.MAX_JOBS:
+                if len(self.app.state.jobs) + sum(existing is None for _, _, existing, _ in ready) > self.app.MAX_JOBS:
                     return self._json(429, {"error": f"佇列最多保留 {self.app.MAX_JOBS} 個項目，請先清除已完成項目"})
                 created, reused = [], []
-                for url, account, existing, preference in accepted:
+                for url, account, existing, preference in ready:
                     if existing is not None:
                         existing.update(url=url, mode=self.app.profile_mode(url) if account else "urls", account=account, video_quality=preference)
                         self.app._retry_locked(existing)

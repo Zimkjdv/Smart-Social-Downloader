@@ -673,6 +673,7 @@ window.SSDLMessages = {
     "en": "{count} items are already queued; no duplicates were added."
   },
   "ui.batch_rejections": {"zh-Hant": "未加入的項目", "en": "Items not added"},
+  "ui.batch_rejected_in_mode": {"zh-Hant": "{mode}有 {count} 筆未加入，切回該模式可查看原因。", "en": "{mode} · Items not added: {count}. Return to that mode for details."},
   "ui.edit_rejected_inputs": {"zh-Hant": "只編輯未加入的項目", "en": "Edit only the items not added"},
   "ui.rejected_draft_changed": {"zh-Hant": "草稿已變更。可從清單複製需要修正的項目。", "en": "Your draft has changed. Copy the items you want to fix from the list."},
   "ui.new_added_reused_reused_already_queued_pending": {

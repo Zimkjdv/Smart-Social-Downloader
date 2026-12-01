@@ -474,6 +474,10 @@ $('#add-jobs').addEventListener('click', async () => {
     }
     render(result.state);
     if (!rejected.length) toast(summary);
+    else if (!isCurrentMode) {
+      const modeLabel = document.querySelector(`[data-download-mode="${submittedMode}"]`).textContent;
+      toast(t('ui.batch_rejected_in_mode', { mode: modeLabel, count: rejected.length }), true);
+    }
   } catch (error) {
     if (state.inputMode === submittedMode) { uiText(message, error.message); message.classList.add('error'); }
     else toast(error.message, true);

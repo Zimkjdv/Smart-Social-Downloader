@@ -272,6 +272,7 @@ class BrowserUITests(unittest.TestCase):
         page.wait_for_function("!document.querySelector('#add-jobs').disabled")
         self.assertEqual(draft.input_value(), "4321")
         self.assertFalse(page.locator("#batch-rejections").is_visible())
+        self.assertIn("媒體網址有 1 筆未加入", page.locator("#toast-region .error").inner_text())
         page.locator('[data-download-mode="urls"]').click()
         self.assertEqual(draft.input_value(), "new draft")
         self.assertEqual(page.locator("#batch-rejection-list li code").inner_text(), submitted)
