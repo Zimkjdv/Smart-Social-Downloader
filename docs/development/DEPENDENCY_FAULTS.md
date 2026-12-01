@@ -50,10 +50,12 @@ observation scope, covering dependency-import warnings too.
 
 | ID | Evidence and disposition | Gate policy |
 | --- | --- | --- |
-| `ssl_options_deprecated` | Reproduced through gallery-dl X initialization: its browser TLS adapter passes deprecated `OP_NO_TLS*` flags through urllib3. Upstream behavior remains unresolved; TLS verification/protocol settings are unchanged. | Reviewed only for the exact warning text, `urllib3/util/ssl_.py` origin, Python **3.12**, gallery-dl **1.32.16 or 1.32.19** and urllib3 **2.8.0**. Other text/origin/versions fail for review. |
+| `ssl_options_deprecated` | Reproduced through gallery-dl X initialization: its browser TLS adapter passes deprecated `OP_NO_TLS*` flags through urllib3. Upstream behavior remains unresolved; TLS verification/protocol settings are unchanged. | Reviewed only for the exact warning text, `urllib3/util/ssl_.py` origin, Python **3.12**, gallery-dl **1.32.16, 1.32.19 or 1.32.21** and urllib3 **2.8.0**. Other text/origin/versions fail for review. |
 | `socket_resource_warning` / `resource_warning` | Reproduced **two** unclosed sockets during delegated-HLS missing-fragment cleanup. Allocation traces pointed into requests/urllib3. Closing the engine alone did not remove them; releasing HTTP-error responses did. The fix below removes this reproduction. | No blanket allowlist, including sockets whose representation says `[closed]`. Any occurrence fails. |
 | `windows_connection_aborted` | Records **10053** through exception chains. Earlier rejected-body handling is protected by complete 403/recovery repetitions. Synthetic injection verifies classification and retention of failures. | Unexpected occurrences fail; a later success never erases them. Injection does not prove that every native Windows abort has been reproduced or fixed. |
 | `python_warning`, other exceptions / unraisables / thread failures | New observations keep safe categories and source locations for a focused rerun. | Fail for diagnosis; do not widen the SSL rule just to obtain green CI. |
+
+For gallery-dl 1.32.21, [the Windows CI receipt](https://github.com/Zimkjdv/Smart-Social-Downloader/actions/runs/45498095805/job/138813840517) recorded one SSL deprecation during X extractor initialization and all 116 cases passed. In the 1.32.19 and 1.32.21 PyPI wheels, the extractor still passes the same deprecated TLS flags to urllib3. The review covers this exact warning and version combination.
 
 See Python's [warning handling](https://docs.python.org/3.12/library/warnings.html)
 and [SSL option deprecation](https://docs.python.org/3.12/library/ssl.html#ssl.OP_NO_TLSv1).
